@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Student Details CRUD</title>
+  <style>
+    :root {
+      /* Light theme colors */
+      --bg-color: #f5f5f5;
+      --card-bg: #ffffff;
+      --text-color: #333333;
+      --border-color: #dddddd;
+      --form-bg: #ffffff;
+      --header-color: #2c3e50;
+      --button-text: #ffffff;
+      --shadow: 0 2px 10px rgba(0,0,0,0.1);
+      --hover-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    }
+
+    .dark-theme {
+      /* Dark theme colors */
+      --bg-color: #1a1a1a;
+      --card-bg: #2d2d2d;
+      --text-color: #f0f0f0;
+      --border-color: #444444;
+      --form-bg: #2d2d2d;
+      --header-color: #ecf0f1;
+      --button-text: #ffffff;
+      --shadow: 0 2px 10px rgba(0,0,0,0.3);
+      --hover-shadow: 0 4px 15px rgba(0,0,0,0.4);
+    }
+
+    body { 
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      max-width: 1000px; 
+      margin: 0 auto; 
+      padding: 20px; 
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    h1 { 
+      color: var(--header-color); 
+      margin: 0;
+      font-weight: 600;
+    }
+
+    .theme-toggle {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+      padding: 8px 15px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+
+    .theme-toggle:hover {
+      background: var(--border-color);
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 30px;
+    }
+
+    @media (min-width: 768px) {
+      .container {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .form-section {
+      background-color: var(--form-bg);
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      transition: box-shadow 0.3s;
+    }
+
+    .form-section:hover {
+      box-shadow: var(--hover-shadow);
+    }
+
+    .students-section {
+      background-color: var(--form-bg);
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      transition: box-shadow 0.3s;
+    }
+
+    .students-section:hover {
+      box-shadow: var(--hover-shadow);
+    }
+
+    .section-title {
+      margin-top: 0;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--header-color);
+    }
+
+    form { 
+      margin-bottom: 0; 
+    }
+
+    .form-group { 
+      margin-bottom: 20px; 
+    }
+
+    label { 
+      display: block; 
+      margin-bottom: 8px; 
+      font-weight: 500; 
+      color: var(--text-color);
+    }
+
+    input, select, textarea { 
+      width: 100%; 
+      padding: 12px; 
+      margin: 0; 
+      box-sizing: border-box; 
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 16px;
+      background-color: var(--card-bg);
+      color: var(--text-color);
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #3498db;
+      box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+    }
+
+    .actions { 
+      display: flex;
+      gap: 10px;
+      margin-top: 25px; 
+      padding-top: 15px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    button { 
+      padding: 12px 20px; 
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 500;
+      transition: all 0.3s;
+      flex: 1;
+    }
+
+    .save-btn {
+      background-color: #27ae60;
+      color: var(--button-text);
+    }
+
+    .cancel-btn {
+      background-color: #e74c3c;
+      color: var(--button-text);
+    }
+
+    .edit-btn {
+      background-color: #3498db;
+      color: var(--button-text);
+    }
+
+    .delete-btn {
+      background-color: #f39c12;
+      color: var(--button-text);
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    .student { 
+      border: 1px solid var(--border-color); 
+      padding: 20px; 
+      margin-bottom: 20px; 
+      border-radius: 10px; 
+      background-color: var(--card-bg);
+      box-shadow: var(--shadow);
+      transition: box-shadow 0.3s, transform 0.3s;
+    }
+
+    .student:hover {
+      box-shadow: var(--hover-shadow);
+      transform: translateY(-3px);
+    }
+
+    .student strong {
+      font-size: 20px;
+      color: var(--header-color);
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .student p {
+      margin: 8px 0;
+      color: var(--text-color);
+      display: flex;
+    }
+
+    .student p span:first-child {
+      font-weight: 500;
+      min-width: 80px;
+      display: inline-block;
+    }
+
+    .student small {
+      color: #7f8c8d;
+      display: block;
+      margin-top: 15px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .student-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #7f8c8d;
+    }
+
+    .empty-state p {
+      margin: 10px 0 0;
+    }
+
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 15px 20px;
+      border-radius: 6px;
+      color: white;
+      font-weight: 500;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      transform: translateX(120%);
+      transition: transform 0.3s ease-out;
+      z-index: 1000;
+    }
+
+    .notification.show {
+      transform: translateX(0);
+    }
+
+    .notification.success {
+      background-color: #27ae60;
+    }
+
+    .notification.error {
+      background-color: #e74c3c;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Student Details Manager</h1>
+    <button class="theme-toggle" id="themeToggle">🌙 Dark Mode</button>
+  </div>
+
+  <div class="container">
+    <div class="form-section">
+      <h2 class="section-title">Add/Edit Student</h2>
+      <form id="student-form">
+        <input type="hidden" id="student-id" />
+        
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input id="name" required placeholder="Enter student's full name" />
+        </div>
+        
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input id="email" type="email" required placeholder="Enter student's email" />
+        </div>
+        
+        <div class="form-group">
+          <label for="age">Age</label>
+          <input id="age" type="number" min="1" max="100" required placeholder="Enter student's age" />
+        </div>
+        
+        <div class="form-group">
+          <label for="course">Course</label>
+          <select id="course" required>
+            <option value="">Select a course</option>
+            <option value="Computer Science">Computer Science</option>
+            <option value="Mathematics">Mathematics</option>
+            <option value="Physics">Physics</option>
+            <option value="Chemistry">Chemistry</option>
+            <option value="Biology">Biology</option>
+            <option value="English Literature">English Literature</option>
+            <option value="History">History</option>
+            <option value="Art">Art</option>
+            <option value="Music">Music</option>
+            <option value="Geography">Geography</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="grade">Grade</label>
+          <select id="grade">
+            <option value="">Select a grade (optional)</option>
+            <option value="A+">A+</option>
+            <option value="A">A</option>
+            <option value="A-">A-</option>
+            <option value="B+">B+</option>
+            <option value="B">B</option>
+            <option value="B-">B-</option>
+            <option value="C+">C+</option>
+            <option value="C">C</option>
+            <option value="C-">C-</option>
+            <option value="D">D</option>
+            <option value="F">F</option>
+          </select>
+        </div>
+        
+        <div class="actions">
+          <button type="submit" class="save-btn">💾 Save Student</button>
+          <button type="button" id="cancel-edit" class="cancel-btn" style="display:none;">❌ Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="students-section">
+      <h2 class="section-title">Student Records</h2>
+      <div id="students">
+        <div class="empty-state">
+          <h3>No Students Found</h3>
+          <p>Add your first student using the form</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="notification" id="notification"></div>
+
+  <script src="/main.js"></script>
+</body>
+</html>
